@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Jojo4D reconstructs dynamic scenes from synchronized cameras. Explore the method, results, and interactive 3D comparisons.">
+  <title>Jojo4D · Bundle Adjustment Strikes Back in Dynamic Scenes</title>
+  <link rel="icon" href="assets/icons/favicon.ico" sizes="16x16 32x32 48x48">
+  <link rel="icon" href="assets/icons/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Jojo4D">
+  <meta property="og:title" content="Jojo4D: Bundle Adjustment Strikes Back in Dynamic Scenes">
+  <meta property="og:description" content="Jojo4D reconstructs dynamic scenes from synchronized cameras. Explore the method, results, and interactive 3D comparisons.">
+  <link rel="canonical" href="https://ethz-vlg.github.io/jojo4d/">
+  <meta property="og:url" content="https://ethz-vlg.github.io/jojo4d/">
+  <meta property="og:image" content="https://ethz-vlg.github.io/jojo4d/assets/social-preview-1200x630.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Jojo4D title beside a 3D reconstruction of a piggyback scene">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Jojo4D: Bundle Adjustment Strikes Back in Dynamic Scenes">
+  <meta name="twitter:description" content="Jojo4D reconstructs dynamic scenes from synchronized cameras. Explore the method, results, and interactive 3D comparisons.">
+  <meta name="twitter:image" content="https://ethz-vlg.github.io/jojo4d/assets/social-preview-1200x630.jpg">
+  <meta name="twitter:image:alt" content="Jojo4D title beside a 3D reconstruction of a piggyback scene">
+  <link rel="stylesheet" href="style.css">
+  <script src="assets/benchmark-data.js" defer></script>
+  <script src="benchmark.js" defer></script>
+  <script type="module" src="assets/comparison.js"></script>
+  <script src="assets/method-camera-data.js" defer></script>
+  <script src="method.js" defer></script>
+  <script src="assets/droid-tracks.js" defer></script>
+  <script src="assets/touch-playback.js" defer></script>
+  <script src="assets/results.js" defer></script>
+</head>
+<body>
+  <header class="project-header">
+    <div class="container">
+      <h1>Jojo4D</h1>
+      <p class="project-title">Bundle Adjustment Strikes Back in Dynamic Scenes</p>
+      <p class="project-authors"><a href="https://vlg.inf.ethz.ch/team/Johannes-Weidenfeller.html">Johannes Weidenfeller</a>, <a href="https://m43.github.io/">Frano Rajič</a>, <a href="https://github.com/DronteBronte">Dante Boeri</a>, <a href="https://sergeyprokudin.github.io">Sergey Prokudin</a>, <a href="https://vlg.inf.ethz.ch/team/Prof-Dr-Siyu-Tang.html">Siyu Tang</a></p>
+      <p class="project-affiliation">ETH Zürich</p>
+      <nav class="section-nav" aria-label="Project resources">
+        <a href="assets/jojo4d-paper.pdf">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H5v20h14V7zM14 2v6h5M8 12h8m-8 4h8"/></svg>Paper
+        </a>
+        <a href="https://github.com/ethz-vlg/jojo4d">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5m8-10 5 5-5 5m-3-14-2 18"/></svg>Code (coming soon)
+        </a>
+        <a href="#presentation">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="m10 9 5 3-5 3z" fill="currentColor" stroke="none"/></svg>Video
+        </a>
+        <a href="#citation">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H6v5c0 2-1 4-4 4 3 0 4 2 4 4v5h2m8-18h2v5c0 2 1 4 4 4-3 0-4 2-4 4v5h-2"/></svg>BibTeX
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section id="teaser" class="teaser container" aria-label="Teaser">
+      <figure>
+        <video class="video" width="1920" height="1080" controls autoplay muted loop playsinline
+               poster="assets/teaser-1920x1080.webp" aria-label="Jojo4D teaser"
+               aria-describedby="teaser-caption">
+          <source src="assets/teaser-1920x1080-12mbps.mp4" type="video/mp4">
+          <a href="assets/teaser-1920x1080-12mbps.mp4">Download the teaser</a>
+        </video>
+        <figcaption id="teaser-caption">
+          Jojo4D reconstructs changing scene geometry and camera motion from synchronized videos
+          captured by as few as two uncalibrated cameras. Colored frustums show the recovered camera poses.
+        </figcaption>
+      </figure>
+    </section>
+
+    <section class="abstract section" aria-labelledby="abstract-title">
+      <div class="container">
+        <h2 id="abstract-title">Abstract</h2>
+        <p>
+          Accurate 4D reconstruction from a few cameras offers a flexible way to reconstruct dynamic scenes for spatial measurement and robotic interaction.
+          Cameras may be stationary, moving, or mixed, with unknown calibration, making joint recovery of camera parameters and evolving scene geometry in a shared coordinate frame essential.
+          Recent feed-forward models make dense reconstruction from dynamic multi-camera video increasingly accessible, but plausible predictions alone do not ensure geometric consistency.
+          Optimization-based methods further refine dynamic multi-camera reconstructions, yet substantial errors remain in camera estimation and scene geometry.
+          We introduce <strong>Jojo4D</strong>, a robust framework for reconstructing dynamic scenes from as few as two synchronized, uncalibrated cameras.
+          Starting from feed-forward estimates, <strong>Jojo4D</strong> jointly refines camera intrinsics, poses, and sparse geometry through robust bundle adjustment on tracks built from dense matches.
+          These tracks exploit complementary constraints: synchronized views constrain static and moving surfaces alike, while stationary points connect observations across time.
+          With the refined cameras fixed, we triangulate reliable anchors and align feed-forward point maps to them, extending reconstruction into regions without reliable matches.
+          To assess both camera recovery and dense reconstruction, we establish a unified benchmark under a common protocol across seven real and synthetic datasets with varying camera counts and motion. <strong>Jojo4D</strong> substantially reduces camera estimation errors and delivers higher average dense-reconstruction F1 scores than feed-forward and optimization-based baselines.
+        </p>
+      </div>
+    </section>
+
+    <section id="presentation" class="section container" aria-labelledby="presentation-title">
+      <h2 id="presentation-title">Jojo4D in 6 minutes</h2>
+      <p class="presentation-audio"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h4l5-4v14l-5-4H3zM16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></svg>With narration</p>
+      <iframe width="1280" height="720" loading="lazy"
+              src="https://www.youtube-nocookie.com/embed/7RkUmsJl87Y"
+              title="Jojo4D narrated presentation"
+              referrerpolicy="strict-origin-when-cross-origin"
+              allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+    </section>
+
+    <section id="method" class="method section container" aria-labelledby="method-title">
+      <h2 id="method-title">Method</h2>
+      <p class="section-prose">
+        The key to our approach is that bundle adjustment can use points on moving objects if two cameras see them at the same instant.
+        Jojo4D starts with feed-forward predictions of camera poses and 3D scene geometry from synchronized videos.
+        It matches points across cameras at the same moment and uses points that stay still to connect frames over time.
+        Jojo4D uses these matches in bundle adjustment to refine the camera estimates, then triangulates reliable 3D points with the refined cameras.
+        It aligns the feed-forward 3D predictions to those points to fill gaps in each frame’s point cloud.
+      </p>
+      <figure>
+        <div class="method-diagram" role="group" aria-label="Explore the stages of the Jojo4D method">
+          <a class="method-fullsize" href="assets/method-figure.webp" aria-label="Open the full-size method diagram">
+            <img src="assets/method-figure.webp" width="2400" height="801" loading="lazy"
+                 alt="Pipeline from synchronized videos through camera alignment, point matching, and bundle adjustment to a 3D point cloud at each moment.">
+          </a>
+        </div>
+      </figure>
+    </section>
+
+    <section id="benchmark" class="benchmark section container" aria-labelledby="benchmark-title" hidden>
+      <h2 id="benchmark-title">Benchmark results</h2>
+      <p class="section-intro">Farther out is better. Select a dataset to keep its scores in both tables, or select it again to see the averages.</p>
+      <div class="benchmark-legend" role="group" aria-label="Highlight a method"></div>
+      <div class="benchmark-grid"></div>
+      <p class="benchmark-note">Scores average the per-setting medians over the camera counts shown.</p>
+      <p class="section-prose">Gains are most prominent on Hi4D, Perpetua, Syn4D, CHARGE and MV-Kubric, where Jojo4D reduces rotation error by at least 75% relative to the best baseline and achieves the highest point-cloud F1 at both 2 and 5 cm. The gaps between methods are smaller on DexYCB and MultiCamRobolab. On MultiCamRobolab, the ground-truth camera poses are too imprecise to distinguish small differences between methods.</p>
+    </section>
+
+    <section id="danteset" class="section container" aria-labelledby="danteset-title">
+      <h2 id="danteset-title">In-the-wild capture</h2>
+      <p class="section-prose">We recorded the outdoor performance at 30 fps with four phones and a drone, then used a clap to align the recordings by hand to the nearest frame. Despite small timing offsets, compressed phone footage, and differences in exposure and color, Jojo4D produces a coherent reconstruction of the guitarist across viewpoints.</p>
+      <video class="video" width="2048" height="1040" controls preload="none" data-autoplay-near muted loop playsinline
+             poster="assets/scenes/orbit/in-the-wild-guitar-2048x1040.webp" aria-label="Reconstruction of an outdoor guitarist alongside footage from four phones and a drone">
+        <source src="assets/scenes/orbit/in-the-wild-guitar-2048x1040-13mbps.mp4" type="video/mp4">
+        <a href="assets/scenes/orbit/in-the-wild-guitar-2048x1040-13mbps.mp4">Download the outdoor reconstruction</a>
+      </video>
+    </section>
+
+    <section id="results" class="section container" aria-labelledby="results-title">
+      <h2 id="results-title">Qualitative results</h2>
+      <p class="section-intro">The dot on each camera view matches the color of its path and frustum.</p>
+      <figure class="scene-viewer">
+        <video id="scene-player" class="video" width="1920" height="854" controls preload="none" data-autoplay-near muted loop playsinline
+               poster="assets/scenes/orbit/pair14_pose14-clean-1920x854.webp" aria-labelledby="scene-caption">
+          <source src="assets/scenes/orbit/pair14_pose14-clean-1920x854-13mbps.mp4" type="video/mp4">
+        </video>
+        <figcaption id="scene-caption" aria-live="polite" aria-atomic="true">
+          <strong>Hi4D · Pose (pair 14)</strong>
+          <span>8 cameras · 96.30% F1 at 2 cm</span>
+        </figcaption>
+      </figure>
+      <div id="scene-selector" class="scene-selector" role="group" aria-label="Choose a scene">
+        <button type="button" aria-pressed="true" aria-controls="scene-player" data-src="assets/scenes/orbit/pair14_pose14-clean-1920x854-13mbps.mp4"
+                data-poster="assets/scenes/orbit/pair14_pose14-clean-1920x854.webp"
+                data-title="Hi4D · Pose (pair 14)" data-setup="8 cameras · 96.30% F1 at 2 cm">
+          <img src="assets/scenes/thumbs/pose-full.webp" width="480" height="234" loading="lazy" decoding="async" alt="">
+          <span class="scene-label"><strong>Pose</strong><small>Hi4D</small></span>
+        </button>
+        <button type="button" aria-pressed="false" aria-controls="scene-player" data-src="assets/scenes/orbit/pair15_kiss15-clean-1920x854-14mbps.mp4"
+                data-poster="assets/scenes/orbit/pair15_kiss15-clean-1920x854.webp"
+                data-title="Hi4D · Kiss (pair 15)" data-setup="8 cameras · 96.69% F1 at 2 cm">
+          <img src="assets/scenes/thumbs/kiss-full.webp" width="480" height="234" loading="lazy" decoding="async" alt="">
+          <span class="scene-label"><strong>Kiss</strong><small>Hi4D</small></span>
+        </button>
+        <button type="button" aria-pressed="false" aria-controls="scene-player" data-src="assets/scenes/orbit/robodog-04-1920x854-13mbps.mp4"
+                data-poster="assets/scenes/orbit/robodog-04-1920x854.webp"
+                data-title="MultiCamRobolab · Robot dog 04" data-setup="2 cameras · 77.61% F1 at 2 cm">
+          <img src="assets/scenes/thumbs/robodog-04-full.webp" width="480" height="234" loading="lazy" decoding="async" alt="">
+          <span class="scene-label"><strong>Robot dog</strong><small>MCRL</small></span>
+        </button>
+        <button type="button" aria-pressed="false" aria-controls="scene-player" data-src="assets/scenes/orbit/mcrl-roboarm01-1920x854-13mbps.mp4"
+                data-poster="assets/scenes/orbit/mcrl-roboarm01-1920x854.webp"
+                data-title="MultiCamRobolab · Robot arm 01" data-setup="2 cameras · 64.81% F1 at 2 cm">
+          <img src="assets/scenes/thumbs/mcrl-roboarm01-full.webp" width="480" height="234" loading="lazy" decoding="async" alt="">
+          <span class="scene-label"><strong>Robot arm</strong><small>MCRL</small></span>
+        </button>
+        <button type="button" aria-pressed="false" aria-controls="scene-player" data-src="assets/scenes/orbit/droid-pineapple-1920x854-12mbps.mp4"
+                data-poster="assets/scenes/orbit/droid-pineapple-1920x854.webp"
+                data-title="DROID · Pineapple" data-setup="3 cameras">
+          <img src="assets/scenes/thumbs/droid-pineapple-full.webp" width="480" height="234" loading="lazy" decoding="async" alt="">
+          <span class="scene-label"><strong>Pineapple</strong><small>DROID</small></span>
+        </button>
+        <button type="button" aria-pressed="false" aria-controls="scene-player" data-src="assets/scenes/orbit/droid-pen-holder-1920x854-12mbps.mp4"
+                data-poster="assets/scenes/orbit/droid-pen-holder-1920x854.webp"
+                data-title="DROID · Pen holder" data-setup="3 cameras">
+          <img src="assets/scenes/thumbs/droid-pen-holder-full.webp" width="480" height="234" loading="lazy" decoding="async" alt="">
+          <span class="scene-label"><strong>Pen holder</strong><small>DROID</small></span>
+        </button>
+        <button type="button" aria-pressed="false" aria-controls="scene-player" data-src="assets/scenes/orbit/040_0040-yellow-1920x854-13mbps.mp4"
+                data-poster="assets/scenes/orbit/040_0040-yellow-1920x854.webp"
+                data-title="CHARGE · Shot 040_0040" data-setup="8 cameras · 76.54% F1 at 2 cm">
+          <img src="assets/scenes/thumbs/charge-full.webp" width="480" height="234" loading="lazy" decoding="async" alt="">
+          <span class="scene-label"><strong>Shot 0040</strong><small>CHARGE</small></span>
+        </button>
+        <button type="button" aria-pressed="false" aria-controls="scene-player" data-src="assets/scenes/orbit/charge-060-0100-1920x854-12mbps.mp4"
+                data-poster="assets/scenes/orbit/charge-060-0100-1920x854.webp"
+                data-title="CHARGE · Shot 060_0100" data-setup="4 cameras · 71.10% F1 at 2 cm">
+          <img src="assets/scenes/thumbs/charge-060-0100-full.webp" width="480" height="234" loading="lazy" decoding="async" alt="">
+          <span class="scene-label"><strong>Shot 0100</strong><small>CHARGE</small></span>
+        </button>
+        <button type="button" aria-pressed="false" aria-controls="scene-player" data-src="assets/scenes/orbit/warehouse_group_static__seq_000009-1920x854-14mbps.mp4"
+                data-poster="assets/scenes/orbit/warehouse_group_static__seq_000009-1920x854.webp"
+                data-title="Syn4D · Warehouse (sequence 09)" data-setup="8 cameras · 97.54% F1 at 2 cm">
+          <img src="assets/scenes/thumbs/warehouse-full.webp" width="480" height="234" loading="lazy" decoding="async" alt="">
+          <span class="scene-label"><strong>Warehouse</strong><small>Syn4D</small></span>
+        </button>
+        <button type="button" aria-pressed="false" aria-controls="scene-player" data-src="assets/scenes/orbit/syn4d-winter03-1920x854-13mbps.mp4"
+                data-poster="assets/scenes/orbit/syn4d-winter03-1920x854.webp"
+                data-title="Syn4D · Winter (sequence 03)" data-setup="8 cameras · 74.32% F1 at 2 cm">
+          <img src="assets/scenes/thumbs/syn4d-winter03-full.webp" width="480" height="234" loading="lazy" decoding="async" alt="">
+          <span class="scene-label"><strong>Winter</strong><small>Syn4D</small></span>
+        </button>
+        <button type="button" aria-pressed="false" aria-controls="scene-player" data-src="assets/scenes/orbit/perpetua-bedroom03-1920x854-14mbps.mp4"
+                data-poster="assets/scenes/orbit/perpetua-bedroom03-1920x854.webp"
+                data-title="Perpetua · Bedroom 03" data-setup="4 cameras · 84.88% F1 at 2 cm">
+          <img src="assets/scenes/thumbs/perpetua-bedroom03-full.webp" width="480" height="234" loading="lazy" decoding="async" alt="">
+          <span class="scene-label"><strong>Bedroom 03</strong><small>Perpetua</small></span>
+        </button>
+        <button type="button" aria-pressed="false" aria-controls="scene-player" data-src="assets/scenes/orbit/perpetua-bathroom01-1920x854-14mbps.mp4"
+                data-poster="assets/scenes/orbit/perpetua-bathroom01-1920x854.webp"
+                data-title="Perpetua · Bathroom 01" data-setup="4 cameras · 84.36% F1 at 2 cm">
+          <img src="assets/scenes/thumbs/perpetua-bathroom01-full.webp" width="480" height="234" loading="lazy" decoding="async" alt="">
+          <span class="scene-label"><strong>Bathroom 01</strong><small>Perpetua</small></span>
+        </button>
+        <button type="button" aria-pressed="false" aria-controls="scene-player" data-src="assets/scenes/orbit/dexycb-subject01-1920x854-12mbps.mp4"
+                data-poster="assets/scenes/orbit/dexycb-subject01-1920x854.webp"
+                data-title="DexYCB · Grasp (subject 01)" data-setup="8 cameras · 92.32% F1 at 2 cm">
+          <img src="assets/scenes/thumbs/dexycb-subject01-full.webp" width="480" height="234" loading="lazy" decoding="async" alt="">
+          <span class="scene-label"><strong>Grasp</strong><small>DexYCB</small></span>
+        </button>
+        <button type="button" aria-pressed="false" aria-controls="scene-player" data-src="assets/scenes/orbit/mv-kubric-10-1920x854-13mbps.mp4"
+                data-poster="assets/scenes/orbit/mv-kubric-10-1920x854.webp"
+                data-title="MV-Kubric · Scene 10" data-setup="10 cameras · 95.51% F1 at 2 cm">
+          <img src="assets/scenes/thumbs/kubric-full.webp" width="480" height="234" loading="lazy" decoding="async" alt="">
+          <span class="scene-label"><strong>Scene 10</strong><small>MV-Kubric</small></span>
+        </button>
+        <button type="button" aria-pressed="false" aria-controls="scene-player" data-src="assets/scenes/orbit/balgrist-near5-1920x854-13mbps.mp4"
+                data-poster="assets/scenes/orbit/balgrist-near5-1920x854.webp"
+                data-title="Balgrist · Operating room" data-setup="5 cameras">
+          <img src="assets/scenes/thumbs/balgrist-near5-full.webp" width="480" height="234" loading="lazy" decoding="async" alt="">
+          <span class="scene-label"><strong>Surgery</strong><small>Balgrist</small></span>
+        </button>
+        <button type="button" aria-pressed="false" aria-controls="scene-player" data-src="assets/scenes/orbit/mvdvrk-instruments-1920x854-10mbps.mp4"
+                data-poster="assets/scenes/orbit/mvdvrk-instruments-1920x854.webp"
+                data-title="MV-dVRK · Endoscopic view (scene 2, sequence 3)" data-setup="3 cameras">
+          <img src="assets/scenes/thumbs/mvdvrk-instruments-full.webp" width="480" height="234" loading="lazy" decoding="async" alt="">
+          <span class="scene-label"><strong>Endoscopy</strong><small>MV-dVRK</small></span>
+        </button>
+        <button type="button" aria-pressed="false" aria-controls="scene-player" data-src="assets/scenes/orbit/dance-14-1920x854-13mbps.mp4"
+                data-poster="assets/scenes/orbit/dance-14-1920x854.webp"
+                data-title="Hi4D · Dance (pair 14)" data-setup="8 cameras · 82.83% F1 at 2 cm">
+          <img src="assets/scenes/thumbs/dance-14-full.webp" width="480" height="234" loading="lazy" decoding="async" alt="">
+          <span class="scene-label"><strong>Dance</strong><small>Hi4D</small></span>
+        </button>
+        <button type="button" aria-pressed="false" aria-controls="scene-player" data-src="assets/scenes/orbit/piggyback-27-1920x854-13mbps.mp4"
+                data-poster="assets/scenes/orbit/piggyback-27-1920x854.webp"
+                data-title="Hi4D · Piggyback (pair 27)" data-setup="8 cameras · 93.70% F1 at 2 cm">
+          <img src="assets/scenes/thumbs/piggyback-27-full.webp" width="480" height="234" loading="lazy" decoding="async" alt="">
+          <span class="scene-label"><strong>Piggyback</strong><small>Hi4D</small></span>
+        </button>
+      </div>
+    </section>
+
+    <section id="comparison" class="section container" aria-labelledby="comparison-title">
+      <h2 id="comparison-title">3D comparison</h2>
+      <p class="section-prose" id="comparison-help">Drag the divider to compare the downsampled point clouds. Drag either cloud to rotate both views. <span class="orbit-shortcuts">Scroll to zoom or right-drag to look around. Use WASD to move, Q/E for height, and Shift for speed.</span> We show all 373 clips with 8–11 baselines per clip. Mean F1 at 5 cm is 91.5% for Jojo4D and 84.7% for the best baseline.</p>
+      <div class="comparison-options">
+        <label>Jojo4D scene
+          <select id="comparison-scene">
+            <optgroup label="Hi4D">
+              <option value="hi4d-pair28_fight28">F1 99.02% · Fight · Pair 28 · 4 cameras</option>
+            </optgroup>
+          </select>
+        </label>
+        <label>Compare with
+          <select id="comparison-method">
+            <optgroup label="Baselines by F1 at 5 cm">
+              <option value="omnix">OmniX · F1 92.30%</option>
+            </optgroup>
+            <option value="reference">Ground truth</option>
+          </select>
+        </label>
+      </div>
+      <figure class="comparison-figure">
+        <div class="comparison-stage">
+          <p id="orbit-status" role="status"></p>
+          <noscript>Enable JavaScript to explore the 3D point clouds.</noscript>
+          <canvas hidden tabindex="0" aria-label="Navigate both point clouds" aria-describedby="comparison-help"></canvas>
+          <input type="range" min="0" max="100" value="50" aria-label="Portion showing Jojo4D" aria-valuetext="50 percent Jojo4D">
+          <span class="comparison-rule" aria-hidden="true"><span>↔</span></span>
+        </div>
+        <figcaption class="comparison-caption">
+          <div><strong>Jojo4D</strong><span id="comparison-ours-score">F1 99.02%</span></div>
+          <div class="comparison-metric"><strong>Full-clip point-cloud F1 at 5 cm ↑</strong><span id="comparison-detail">Hi4D · Fight · Pair 28 · Frame 3 · 4 cameras</span></div>
+          <div><strong id="comparison-right-name">OmniX</strong><span id="comparison-right-score">F1 92.30%</span></div>
+        </figcaption>
+      </figure>
+      <div class="orbit-controls" hidden>
+        <button type="button" data-action="out" aria-label="Zoom out">−</button>
+        <button type="button" data-action="in" aria-label="Zoom in">+</button>
+        <button type="button" data-action="reset">Reset view</button>
+        </div>
+    </section>
+
+    <section id="limitations" class="section limitations" aria-labelledby="limitations-title">
+      <div class="container">
+        <h2 id="limitations-title">Failure cases</h2>
+        <details class="failure-case" id="case-droid">
+          <summary><h3 id="droid-failure-title">DROID · When the gripper looks stationary</h3></summary>
+          <p>The gripper moves with the wrist camera, so it stays almost still in the image even as the arm lifts. After the first bundle-adjustment pass on this clip, 68% of the retained observations from the gripper view were on the moving robot.</p>
+          <figure id="droid-tracks" aria-label="Inspect observations kept or rejected after the first bundle-adjustment pass on AUTOLab">
+            <div class="track-toolbar" hidden>
+              <div class="track-modes" role="group" aria-label="Track type">
+                <button type="button" data-mode="temporal" aria-pressed="true">Across time</button>
+                <button type="button" data-mode="spatial" aria-pressed="false">Across cameras</button>
+              </div>
+              <div class="track-legend" role="group" aria-label="Show observations">
+                <button type="button" data-layer="kept" aria-pressed="true"><i aria-hidden="true">●</i> Kept <span></span></button>
+                <button type="button" data-layer="rejected" aria-pressed="true"><i aria-hidden="true">×</i> Rejected <span></span></button>
+              </div>
+            </div>
+            <div class="track-views">
+              <div class="track-camera">
+                <span>Wrist camera</span>
+                <div class="track-image">
+                  <img src="assets/failures/droid-view-0.webp" width="512" height="288" loading="lazy" alt="Black gripper fingers in the foreground of the wrist view">
+                  <video muted playsinline loop preload="none" aria-hidden="true"></video>
+                  <canvas width="1024" height="576" hidden aria-hidden="true"></canvas>
+                </div>
+              </div>
+              <div class="track-camera">
+                <span>Fixed camera 1</span>
+                <div class="track-image">
+                  <img src="assets/failures/droid-view-1.webp" width="512" height="288" loading="lazy" alt="Side view of the arm, black bowl and tabletop">
+                  <canvas width="1024" height="576" hidden aria-hidden="true"></canvas>
+                </div>
+              </div>
+              <div class="track-camera">
+                <span>Fixed camera 2</span>
+                <div class="track-image">
+                  <img src="assets/failures/droid-view-2.webp" width="512" height="288" loading="lazy" alt="Second external view of the robot workspace">
+                  <canvas width="1024" height="576" hidden aria-hidden="true"></canvas>
+                </div>
+              </div>
+            </div>
+            <div class="track-timeline" hidden>
+              <button type="button" class="track-play">Play</button>
+              <input type="range" min="0" max="111" value="35" aria-label="AUTOLab frame">
+              <output>Frame 35 / 111</output>
+            </div>
+            <figcaption class="track-help" hidden></figcaption>
+            <p class="track-status" role="status"></p>
+          </figure>
+          <div class="failure-plots">
+            <figure><img src="assets/failures/droid-arrow-plot.webp" width="540" height="315" loading="lazy" alt="Estimated wrist-camera trajectory alongside the measured path for ARROW-FF"><figcaption><strong>ARROW-FF</strong> <span>9.5 cm</span></figcaption></figure>
+            <figure><img src="assets/failures/droid-jojo4d-plot.webp" width="540" height="315" loading="lazy" alt="Estimated wrist-camera trajectory alongside the measured path for Jojo4D"><figcaption><strong>Jojo4D</strong> <span>13.8 cm</span></figcaption></figure>
+            <figure><img src="assets/failures/droid-omega-plot.webp" width="540" height="315" loading="lazy" alt="Estimated wrist-camera trajectory alongside the measured path for VGGT-Omega"><figcaption><strong>VGGT-Omega</strong> <span>2.6 cm</span></figcaption></figure>
+          </div>
+          <p class="plot-key">Estimated (blue) and measured (dashed) wrist-camera paths for the AUTOLab recording, with 3D position RMSE in centimeters.</p>
+          <p>Masking the robot reduces the median relative rotation error from 14.0° to 1.7° on this clip. With the robot visible, switching from ARROW to π⁴ initialization lowers the error from 14.0° to 4.0°, suggesting that part of the error comes from the initial camera estimates.</p>
+        </details>
+        <details class="failure-case" id="case-waymo">
+          <summary><h3 id="waymo-failure-title">Waymo · Cameras with little overlap</h3></summary>
+          <p>Waymo’s front and side cameras face different directions. Each side view shares only a narrow strip of the front view, leaving little common scenery for matching.</p>
+          <figure class="waymo-overlap">
+            <div class="waymo-cameras">
+              <div>
+                <strong>Front-left</strong>
+                <div class="waymo-camera">
+                  <img src="assets/failures/waymo-1.webp" width="600" height="400" loading="lazy" alt="Front-left view of the intersection">
+                  <span class="overlap-left" style="clip-path: polygon(91.35% 0.00%, 100.00% 0.00%, 100.00% 100.00%, 95.39% 100.00%, 87.71% 97.35%, 88.88% 0.74%)"></span>
+                </div>
+              </div>
+              <div>
+                <strong>Front</strong>
+                <div class="waymo-camera">
+                  <img src="assets/failures/waymo-0.webp" width="600" height="400" loading="lazy" alt="Front view of the intersection">
+                  <span class="overlap-left" style="clip-path: polygon(0.00% 0.00%, 2.60% 0.00%, 11.09% 2.51%, 12.28% 98.48%, 7.91% 100.00%, 0.00% 100.00%)"></span>
+                  <span class="overlap-right" style="clip-path: polygon(88.31% 0.00%, 100.00% 0.00%, 100.00% 100.00%, 98.00% 100.00%, 87.62% 96.59%, 88.10% 0.07%)"></span>
+                </div>
+              </div>
+              <div>
+                <strong>Front-right</strong>
+                <div class="waymo-camera">
+                  <img src="assets/failures/waymo-2.webp" width="600" height="400" loading="lazy" alt="Front-right view of the intersection">
+                  <span class="overlap-right" style="clip-path: polygon(0.00% 0.00%, 0.22% 0.00%, 11.74% 3.60%, 12.26% 99.37%, 10.41% 100.00%, 0.00% 100.00%)"></span>
+                </div>
+              </div>
+            </div>
+            <figcaption>The shading shows overlap from the camera calibration (<span class="overlap-left">left pair</span>, <span class="overlap-right">right pair</span>). Over 99% of the front camera’s retained matches fall inside these strips in this frame.</figcaption>
+          </figure>
+          <p>On this scene, the mean rotation error between the two side cameras grew from 1.8° at initialization to 3.9° after the first bundle-adjustment pass and 5.2° after the second.</p>
+          <div class="failure-plots">
+            <figure><img src="assets/failures/waymo-arrow-plot.webp" width="540" height="315" loading="lazy" alt="Side-camera relative rotation error over time for ARROW-FF"><figcaption><strong>ARROW-FF</strong> <span>1.0°</span></figcaption></figure>
+            <figure><img src="assets/failures/waymo-jojo4d-plot.webp" width="540" height="315" loading="lazy" alt="Side-camera relative rotation error over time for Jojo4D"><figcaption><strong>Jojo4D</strong> <span>5.2°</span></figcaption></figure>
+            <figure><img src="assets/failures/waymo-omega-plot.webp" width="540" height="315" loading="lazy" alt="Side-camera relative rotation error over time for VGGT-Omega"><figcaption><strong>VGGT-Omega</strong> <span>2.7°</span></figcaption></figure>
+          </div>
+          <p class="plot-key">Relative rotation error between the side cameras across 100 frames, with the mean error in degrees.</p>
+        </details>
+      </div>
+    </section>
+    <section class="section container" id="acknowledgments">
+      <h2>Acknowledgments</h2>
+      <p>This work was supported by the Swiss AI Initiative under project ID abs33 with computational resources provided by the Swiss National Supercomputing Centre on the Alps infrastructure. This work was also supported by the ETH Future Computing Laboratory. Johannes Weidenfeller is supported by an ETH AI Center doctoral fellowship. We thank Fabio Di Meo for his exploratory work on multi-view 4D reconstruction, Guido Caccianiga for sharing MV-dVRK surgical footage for our teaser, and Zador Pataki for proofreading the manuscript.</p>
+    </section>
+    <section class="section container" id="citation">
+      <h2>BibTeX</h2>
+      <pre><code>@misc{weidenfeller2026jojo4d,
+  title  = {{Jojo4D}: Bundle Adjustment Strikes Back in Dynamic Scenes},
+  author = {Weidenfeller, Johannes and Raji{\v{c}}, Frano and Boeri, Dante
+            and Prokudin, Sergey and Tang, Siyu},
+  year   = {2026}
+}</code></pre>
+    </section>
+  </main>
+
+  <template id="benchmark-panel">
+    <article class="benchmark-panel">
+      <header>
+        <h3></h3>
+        <p class="benchmark-scale"></p>
+      </header>
+      <div class="benchmark-plot"></div>
+      <div class="benchmark-detail">
+        <div class="benchmark-selection">
+          <strong class="benchmark-dataset"></strong>
+          <span class="benchmark-settings"></span>
+        </div>
+        <table class="benchmark-values">
+          <thead>
+            <tr><th scope="col">Method</th><th scope="col"></th><th scope="col"></th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </article>
+  </template>
+</body>
+</html>
