@@ -266,7 +266,8 @@
 
     <section id="comparison" class="section container" aria-labelledby="comparison-title">
       <h2 id="comparison-title">3D comparison</h2>
-      <p class="section-prose" id="comparison-help">Drag the divider to compare the downsampled point clouds. Drag either cloud to rotate both views. <span class="orbit-shortcuts">Scroll to zoom or right-drag to look around. Use WASD to move, Q/E for height, and Shift for speed.</span> We show all 373 clips with 8–11 baselines per clip. Mean F1 at 5 cm is 91.5% for Jojo4D and 84.7% for the best baseline.</p>
+      <p class="section-prose" id="comparison-help">Drag the divider to compare the downsampled point clouds of a single frame. Drag either cloud to rotate both views. We show all 373 clips with 8–11 baselines per clip. Mean F1 at 5 cm is 91.5% for Jojo4D and 84.7% for the best baseline.</p>
+      <p class="comparison-keys orbit-shortcuts" id="comparison-keys">Scroll: zoom · Right-drag: look around · WASD: move · Q/E: height · Shift: faster</p>
       <div class="comparison-options">
         <label>Jojo4D scene
           <select id="comparison-scene">
@@ -288,7 +289,7 @@
         <div class="comparison-stage">
           <p id="orbit-status" role="status"></p>
           <noscript>Enable JavaScript to explore the 3D point clouds.</noscript>
-          <canvas hidden tabindex="0" aria-label="Navigate both point clouds" aria-describedby="comparison-help"></canvas>
+          <canvas hidden tabindex="0" aria-label="Navigate both point clouds" aria-describedby="comparison-help comparison-keys"></canvas>
           <input type="range" min="0" max="100" value="50" aria-label="Portion showing Jojo4D" aria-valuetext="50 percent Jojo4D">
           <span class="comparison-rule" aria-hidden="true"><span>↔</span></span>
         </div>
