@@ -4,7 +4,6 @@ import { scenes } from './comparison-scenes.js';
 {
   const viewer = document.querySelector('#comparison');
   const scenePicker = viewer.querySelector('#comparison-scene');
-  const cameraPicker = viewer.querySelector('#comparison-cameras');
   const method = viewer.querySelector('#comparison-method');
   const topBaselines = method.querySelector('optgroup');
   const stage = viewer.querySelector('.comparison-stage');
@@ -28,7 +27,7 @@ import { scenes } from './comparison-scenes.js';
   visibility.observe(stage);
 
   function sceneLabel(scene) {
-    return `F1 ${scene.jojoF5.toFixed(2)}% · ${scene.scene} · ${scene.cameras} cameras`;
+    return `F1 ${scene.jojoF5.toFixed(2)}% · ${scene.scene}`;
   }
 
   function selectedBaseline() {
@@ -121,42 +120,22 @@ import { scenes } from './comparison-scenes.js';
   }
 
   const paperOrder = ['Hi4D', 'Perpetua', 'Syn4D', 'CHARGE', 'MultiCamRobolab', 'MV-Kubric', 'DexYCB'];
-  // Scene list, optionally limited to one camera count. Datasets without a
-  // scene at that count drop out of the list.
-  function fillScenes() {
-    const count = cameraPicker.value;
-    const groups = [];
-    for (const name of paperOrder) {
-      const entries = Object.entries(scenes).filter(([, scene]) =>
-        scene.dataset === name && (count === 'all' || scene.cameras === Number(count)));
-      if (!entries.length) continue;
-      entries.sort(([, a], [, b]) => a.scene.localeCompare(b.scene, 'en', { numeric: true }) || a.cameras - b.cameras);
+  scenePicker.replaceChildren(...paperOrder.map(name => {
+    // One group per dataset and camera count, e.g. "Hi4D · 2 cameras".
+    const entries = Object.entries(scenes).filter(([, scene]) => scene.dataset === name);
+    const counts = [...new Set(entries.map(([, scene]) => scene.cameras))].sort((a, b) => a - b);
+    return counts.map(count => {
       const group = document.createElement('optgroup');
-      group.label = name;
-      for (const [key, scene] of entries) group.append(new Option(sceneLabel(scene), key));
-      groups.push(group);
-    }
-    scenePicker.replaceChildren(...groups);
-  }
-
-  const counts = [...new Set(Object.values(scenes).map(scene => scene.cameras))].sort((a, b) => a - b);
-  cameraPicker.replaceChildren(new Option('All', 'all'), ...counts.map(n => new Option(String(n), String(n))));
-  fillScenes();
+      group.label = `${name} · ${count} cameras`;
+      const members = entries.filter(([, scene]) => scene.cameras === count);
+      members.sort(([, a], [, b]) => a.scene.localeCompare(b.scene, 'en', { numeric: true }));
+      for (const [key, scene] of members) group.append(new Option(sceneLabel(scene), key));
+      return group;
+    });
+  }).flat());
 
   scenePicker.value = 'hi4d-pair28_fight28';
   scenePicker.addEventListener('change', selectScene);
-  cameraPicker.addEventListener('change', () => {
-    const previous = scenes[scenePicker.value];
-    fillScenes();
-    // Keep the same clip at the new camera count when it exists.
-    const same = Object.entries(scenes).find(([key, scene]) => scene.dataset === previous.dataset
-      && scene.scene === previous.scene && scenePicker.querySelector(`option[value="${key}"]`));
-    if (same) scenePicker.value = same[0];
-    if (scenePicker.value !== previousKey) selectScene();
-    previousKey = scenePicker.value;
-  });
-  let previousKey = scenePicker.value;
-  scenePicker.addEventListener('change', () => { previousKey = scenePicker.value; });
   method.addEventListener('change', updatePanels);
   selectScene();
 }
