@@ -26,7 +26,6 @@
       id: 'graph', title: 'Correspondence graph', box: [187.7, 232.1, 186.8, 150.7],
       description: 'We build a dense correspondence graph by matching pixels across cameras at each instant and between selected frames of each video.',
       preview: 'text',
-      animate: false,
     },
     {
       id: 'tracks', title: 'Select tracks', box: [398.9, 232.1, 471.2, 150.7],
@@ -37,7 +36,6 @@
       id: 'adjustment', title: 'Bundle adjustment', box: [625.7, 18.3, 244.4, 187.6],
       description: 'Bundle adjustment refines camera poses, intrinsics, and 3D points together. After the first pass, we remove observations with large reprojection errors and refine again.',
       preview: 'text',
-      animate: false,
     },
     {
       id: 'sparse', title: 'Sparse reconstruction', box: [906.8, 18.3, 136.1, 155],
