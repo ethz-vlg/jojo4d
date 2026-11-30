@@ -3,7 +3,7 @@
 
 <a href="https://ethz-vlg.github.io/jojo4d/assets/jojo4d-paper.pdf"><img src="https://img.shields.io/badge/Paper-PDF-0072b2?logo=adobeacrobatreader&logoColor=white" alt="Paper"></a>
 <a href="https://ethz-vlg.github.io/jojo4d/"><img src="https://img.shields.io/badge/Project%20Page-009e73?logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxjaXJjbGUgY3g9IjEyIiBjeT0iMTIiIHI9IjEwIi8%2BPHBhdGggZD0iTTEyIDJhMTQuNSAxNC41IDAgMCAwIDAgMjAgMTQuNSAxNC41IDAgMCAwIDAtMjAiLz48cGF0aCBkPSJNMiAxMmgyMCIvPjwvc3ZnPg%3D%3D" alt="Project Page"></a>
-<a href="https://youtu.be/7RkUmsJl87Y"><img src="https://img.shields.io/badge/Video-ff0000?logo=youtube&logoColor=white" alt="Video"></a>
+<a href="https://youtu.be/Ysh19mboTIU"><img src="https://img.shields.io/badge/Video-ff0000?logo=youtube&logoColor=white" alt="Video"></a>
 <a href="https://ethz-vlg.github.io/jojo4d/#comparison"><img src="https://img.shields.io/badge/Interactive%203D%20Results-cc79a7?logo=threedotjs&logoColor=white" alt="Interactive 3D Results"></a>
 <br>
 [**Johannes Weidenfeller**](https://vlg.inf.ethz.ch/team/Johannes-Weidenfeller.html)<sup>1</sup> · 
