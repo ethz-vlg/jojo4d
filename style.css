@@ -746,10 +746,10 @@ h2 {
   }
 }
 
-.comparison-keys {
-  margin: -.35rem 0 0;
-  font-size: .82rem;
-  color: var(--muted);
+#comparison .comparison-keys {
+  margin: .3rem 0 0;
+  font-size: .8rem;
+  color: #8a9099;
   text-align: center;
 }
 .comparison-options,
